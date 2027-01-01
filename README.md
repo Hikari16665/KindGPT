@@ -1,4 +1,4 @@
-<h1 align="center"><img src="assets/kindgpt.svg" alt="KindGPT" width="64%"></h1>
+<h1 align="center"><img src="assets/wordmark.svg" alt="KindGPT" width="64%"></h1>
 
 <p align="center">简体中文 / <a href="README.en.md">English</a> / <a href="compact/zh.md">精简版</a> / <a href="LICENSE">MIT</a></p>
 
