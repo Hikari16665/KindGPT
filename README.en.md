@@ -1,8 +1,8 @@
 <h1 align="center"><img src="assets/kindgpt.svg" alt="KindGPT" width="64%"></h1>
 
-<p align="center"><a href="README.md">简体中文</a> / English / <a href="LICENSE">MIT</a></p>
+<p align="center"><a href="README.md">简体中文</a> / English / <a href="compact/en.md">Compact prompt</a> / <a href="LICENSE">MIT</a></p>
 
-KindGPT helps AI assistants lead with results and track tasks in the background. The prompt is available in English and Chinese.
+KindGPT is a bilingual prompt that helps AI assistants lead with results and track tasks in the background.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/comparison.mobile.en.svg">
@@ -15,6 +15,5 @@ Send this to the assistant in your project.
 
 > Install the English version of https://github.com/Hikari16665/KindGPT in this project, preserve my instructions, verify the installation and ask me for the source only if both Git and ZIP downloads fail.
 
-| Prompts | Guides | If you’re an agent, start here |
-| :--- | :--- | :--- |
-| [Compact](compact/en.md) / [Full](KindGPT.en.md) | [Install and remove](docs/guide.en.md) / [Live progress](progress/README.en.md) / [Color arrows](arrows/README.en.md) | [Install and verify](docs/install.en.md) |
+| [User guide](docs/guide.en.md) | [If you’re an agent, start here](docs/install.en.md) |
+| :---: | :---: |

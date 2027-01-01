@@ -2,6 +2,8 @@
 
 [返回首页](../README.md) / [English](guide.en.md)
 
+[完整提示词](../KindGPT.md) / [精简版](../compact/zh.md) / [进度面板](../progress/README.md) / [彩色箭头](../arrows/README.md)
+
 ## 离线安装
 
 已有完整包时，将 `KindGPT.pyz` 放到目标项目根目录，在该目录用 Python 3.10 或更高版本运行。

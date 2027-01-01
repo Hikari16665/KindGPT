@@ -2,6 +2,8 @@
 
 [Home](../README.en.md) / [简体中文](guide.zh.md)
 
+[Full prompt](../KindGPT.en.md) / [Compact prompt](../compact/en.md) / [Live progress](../progress/README.en.md) / [Color arrows](../arrows/README.en.md)
+
 ## Offline installation
 
 Place the release's `KindGPT.pyz` in your project root and run this command with Python 3.10+.

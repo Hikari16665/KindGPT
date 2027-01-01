@@ -1,6 +1,6 @@
 <h1 align="center"><img src="assets/kindgpt.svg" alt="KindGPT" width="64%"></h1>
 
-<p align="center">简体中文 / <a href="README.en.md">English</a> / <a href="LICENSE">MIT</a></p>
+<p align="center">简体中文 / <a href="README.en.md">English</a> / <a href="compact/zh.md">精简版</a> / <a href="LICENSE">MIT</a></p>
 
 KindGPT 是一套中英双语提示词，让 AI 助手先说结果，在后台跟进任务，少打断你。
 
@@ -15,6 +15,5 @@ KindGPT 是一套中英双语提示词，让 AI 助手先说结果，在后台�
 
 > 请把 https://github.com/Hikari16665/KindGPT 中文版安装到当前项目，保留已有指令并验证安装，Git 和 ZIP 都下载失败时再请我提供源码。
 
-| 提示词 | 使用指南 | 如果你是Agent，请看这里 |
-| :--- | :--- | :--- |
-| [精简版](compact/zh.md) / [完整版](KindGPT.md) | [安装与卸载](docs/guide.zh.md) / [进度面板](progress/README.md) / [彩色箭头](arrows/README.md) | [自动安装与验证](docs/install.zh.md) |
+| [使用指南](docs/guide.zh.md) | [如果你是Agent，请看这里](docs/install.zh.md) |
+| :---: | :---: |
