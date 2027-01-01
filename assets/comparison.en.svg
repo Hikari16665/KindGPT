@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="864" height="248" viewBox="0 0 864 248" role="img" aria-labelledby="title">
+  <title id="title">Training updates with and without KindGPT</title>
+  <style>
+    text { font: 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #383f45 }
+    .label, .brand { font-weight: 700; font-size: 19px }
+    .label { fill: #59636e }
+    .brand { fill: #087a55 }
+    .lead { font-size: 21px; font-weight: 700; fill: #0b382e }
+    .message { stroke: #cdd4da; stroke-width: 1.5; fill: none }
+    .reply { stroke: #109268; stroke-width: 2; fill: none }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #d6dce4 }
+      .lead { fill: #e6f8ef }
+      .label { fill: #b0bac5 }
+      .brand { fill: #55dba1 }
+      .message { stroke: #545f6b }
+      .reply { stroke: #36b987 }
+    }
+  </style>
+  <g id="before" transform="translate(5 0)">
+    <path d="M4 15H16Q21 15 21 20V24Q21 29 16 29H11L5 34V29H4Q0 29 0 25V19Q0 15 4 15Z" fill="none" stroke="#85929e" stroke-width="2" stroke-linejoin="round"/>
+    <text x="32" y="31" class="label">Before</text>
+    <rect x="0" y="50" width="406" height="51" rx="15" class="message"/>
+    <text x="19" y="82" class="body">Training finished. Saving the model.</text>
+    <rect x="0" y="113" width="406" height="51" rx="15" class="message"/>
+    <text x="19" y="145" class="body">Model saved. The GPU is idle.</text>
+    <rect x="0" y="176" width="406" height="51" rx="15" class="message"/>
+    <text x="19" y="208" class="body">CPU eval takes 20 min. Should I start?</text>
+  </g>
+  <g id="after" transform="translate(453 0)">
+    <path transform="translate(1 18) scale(.34)" fill="#ff634d" d="M29 44 C24 44 -4 24 -4 6 C-4 -14 17 -19 29 -4 C41 -19 62 -14 62 6 C62 24 34 44 29 44 Z"/>
+    <text x="32" y="31" class="brand">With KindGPT</text>
+    <rect x="0" y="50" width="406" height="177" rx="20" class="reply"/>
+    <text x="26" y="91" class="lead">The model is saved. You can</text>
+    <text x="26" y="120" class="lead">shut down the GPU node now.</text>
+    <text x="26" y="166" class="body">I’ll run the evaluation on CPU.</text>
+    <text x="26" y="193" class="body">Expect results in 20 minutes.</text>
+  </g>
+</svg>

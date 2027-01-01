@@ -1,7 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="KindGPT">
+<svg xmlns="http://www.w3.org/2000/svg" width="1159" height="238" viewBox="0 0 1159 238" role="img" aria-label="KindGPT">
   <title>KindGPT</title>
-  <rect width="1280" height="640" fill="#fcf9f0"/>
-  <g transform="translate(112 228.2142) scale(0.92712906)">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      #Ki, #n, #d { fill: #e6f8ef }
+      #G, #P, #T { fill: #55dba1 }
+    }
+  </style>
+  <g transform="translate(10 24)">
     <path id="Ki" transform="translate(0 0)" fill="#0b382e" d="M0 200 V24 Q0 0 24 0 H58 V74 L102 13 Q112 0 128 0 H164 L97 93 L124 132 C135 148 142 155 155 155 C171 155 180 145 180 126 V75 Q180 54 201 54 H236 V124 C236 174 205 204 155 204 C120 204 98 191 77 157 L63 134 L58 140 V178 Q58 200 36 200 Z"/>
     <path id="tittle" transform="translate(179 0)" fill="#ff634d" d="M29 44 C24 44 -4 24 -4 6 C-4 -14 17 -19 29 -4 C41 -19 62 -14 62 6 C62 24 34 44 29 44 Z"/>
     <path id="n" transform="translate(249 0)" fill="#0b382e" d="M 0 200 L 0 74 Q 0 54 20 54 L 53 54 L 53 73 C 63 58 78 50 100 50 C 134 50 154 73 154 111 L 154 179 Q 154 200 133 200 L 98 200 L 98 117 C 98 102 90 95 78 95 C 65 95 56 105 56 121 L 56 179 Q 56 200 35 200 Z"/>
