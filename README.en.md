@@ -4,19 +4,28 @@
 
 KindGPT gives an AI assistant a consistent way to collaborate. It keeps routine progress on one page, protects the user's work environment and writes for the intended reader. English and Chinese instructions both follow the user's preferred conversation language.
 
-## Install in one project
+## Install with one message
 
-Place the release's `KindGPT.pyz` in your project root. From that directory run one command with Python 3.10+.
+Send this sentence to the assistant working in your target project.
+
+> Fetch https://github.com/Hikari16665/KindGPT and install the English version in this project now, preserve the existing instructions, verify the installation, and if Git fails, fetch the source ZIP yourself before asking me to download it as a last resort.
+
+### Instructions for the assistant
+
+1. Remember the original project root and identify the project instruction file your harness reads. Download into a temporary directory outside the project.
+2. Fetch the [automatic installer](https://raw.githubusercontent.com/Hikari16665/KindGPT/main/install.py) and run `python install.py --lang en --repo "<target project root>"`. It tries a shallow clone of main, falls back to the [source ZIP](https://github.com/Hikari16665/KindGPT/archive/refs/heads/main.zip), installs the prompt, verifies the files and cleans up its temporary checkout. Add `--file` with a project-relative path for a specific instruction file.
+3. If you already cloned or extracted the source, run `python kindgpt.py install --lang en --repo "<target project root>"` from the checkout without downloading again. If fetching the standalone script fails, still try Git and the ZIP. Give the user the ZIP link only after both retrieval methods fail. When they provide the archive, continue with installation.
+4. Report the verified location and any necessary activation step. If Python is unavailable but the project instructions are writable, merge `compact/en.md` into them and read the result back. For a read-only host, return the paste-ready prompt. If the files were only downloaded, explain what prevented installation.
+
+### Offline installation
+
+Place the release's `KindGPT.pyz` in your project root and run this command with Python 3.10+.
 
 ```sh
 python KindGPT.pyz install --lang en
 ```
 
-**One sentence for a coding assistant** — Attach the package or make the checkout available, then paste this request.
-
-> Install KindGPT in English for this repository only, using the project instructions this harness actually reads, preserve my existing rules, verify the result, and give me the ready-to-paste prompt if you cannot write to the project.
-
-From a source checkout, run `python kindgpt.py install --lang en --repo ../my-project` with the target project path. Run `python package.py` to create `build/KindGPT.pyz` for another computer. No network access or Python packages are required for the installer. On some systems use `python3` or `py -3`.
+From a source checkout, run `python kindgpt.py install --lang en --repo ../my-project` with the target project path. Run `python package.py` to create `build/KindGPT.pyz` for another computer. The offline installer needs no network access or third-party packages. On some systems use `python3` or `py -3`.
 
 ### Choose how your harness reads instructions
 
@@ -31,7 +40,7 @@ From a source checkout, run `python kindgpt.py install --lang en --repo ../my-pr
 
 The installer recognizes `AGENTS.override.md`, `AGENTS.md`, `GEMINI.md`, `CLAUDE.md` and `.github/copilot-instructions.md`. It uses the one existing file or creates `AGENTS.md` if none exists. When multiple candidates exist, choose one with `--file`. Use a project-relative UTF-8 Markdown, MDC or text file. Existing front matter stays intact. If your host requires its own activation metadata, point to a rule it already loads. There is no shared settings API across all harnesses.
 
-The installer appends a marked block and records its location in `.kindgpt/install.json`. Text and math modes also install the local board in `.kindgpt/progress/`. Compact mode installs only the prompt and the installation record. Keep these files together for updates. The command leaves account settings, global instructions, Git and system fonts alone.
+The installer appends a marked block and records its location in `.kindgpt/install.json`. Text and math modes also install the local board in `.kindgpt/progress/`. Compact mode skips the dashboard. Both installations preserve the license in `.kindgpt/LICENSE`. Keep these files together for updates. The command leaves account settings, global instructions, Git and system fonts alone.
 
 ### Verify, update or remove
 
@@ -84,3 +93,7 @@ The lead assistant explains setup and timing. When delegation is available, one 
 | Evaluation and resource reports | Data and status |
 
 The prompt guides the assistant's behavior. Desktop isolation, background browsing, monitoring, delegation and Git operations depend on the host's tools and permissions.
+
+## License
+
+[MIT License](LICENSE)

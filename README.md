@@ -4,19 +4,28 @@
 
 KindGPT 是一份中英双语的助手提示词。它把常规进度放在一张页面里，减少对用户工作的打扰，并按实际读者的需要写作。提示词的语言不会锁定助手的回复语言。
 
-## 一行安装到当前仓库
+## 一句话自动安装
 
-将完整包根目录的 `KindGPT.pyz` 放到目标项目根目录，在该目录用 Python 3.10 或更高版本运行。
+在目标项目的会话里，把下面这句话发给助手。
+
+> 请从 https://github.com/Hikari16665/KindGPT 拉取中文版，直接安装到当前项目并验证，保留原有指令，Git 拉取失败时自行下载源码 ZIP，两种方式都失败后再请我下载。
+
+### 助手执行步骤
+
+1. 记住用户当前项目的根目录，确认本客户端实际加载的项目指令文件。把下载和解压放在项目外的临时目录。
+2. 直接获取并运行[自动安装脚本](https://raw.githubusercontent.com/Hikari16665/KindGPT/main/install.py)，执行 `python install.py --lang zh --repo "<目标项目根目录>"`。脚本会先浅克隆主分支，失败后自行下载 [ZIP](https://github.com/Hikari16665/KindGPT/archive/refs/heads/main.zip)，随后自动安装、回读验证并清理临时源码。需要指定指令文件时追加 `--file` 和项目内相对路径。
+3. 如已拉取或解压源码，直接在源码目录执行 `python kindgpt.py install --lang zh --repo "<目标项目根目录>"`，无需再次下载。若无法获取单独的脚本，仍先尝试 Git 和源码 ZIP。只有两者都不可用才把 ZIP 链接发给用户，拿到文件后继续安装。
+4. 安装成功后告诉用户写入位置和必要的生效操作。能获取源码但无法运行 Python 时，优先把 `compact/zh.md` 的内容加入可写的项目指令并回读。宿主只读时提供可粘贴的定稿。已下载但尚未写入时，说明具体原因。
+
+### 离线安装
+
+已有完整包时，将 `KindGPT.pyz` 放到目标项目根目录，在该目录用 Python 3.10 或更高版本运行。
 
 ```sh
 python KindGPT.pyz install --lang zh
 ```
 
-**给任意助手的一句话**　把安装包或源码目录提供给助手，再发送下面这句话。
-
-> 请把中文版 KindGPT 只安装到当前仓库，使用你实际读取的项目指令文件，保留原有规则并验证安装结果。如果你无法写入项目，请给我可直接粘贴的定稿。
-
-使用源码时，在 KindGPT 根目录运行 `python kindgpt.py install --lang zh --repo ../my-project`，将最后的路径换成目标项目。运行 `python package.py` 可生成 `build/KindGPT.pyz`。安装器可离线运行，无需额外依赖。部分系统使用 `python3` 或 `py -3`。
+使用源码时，在 KindGPT 根目录运行 `python kindgpt.py install --lang zh --repo ../my-project`，将最后的路径换成目标项目。运行 `python package.py` 可生成 `build/KindGPT.pyz`。本地安装器可离线运行，无需额外依赖。部分系统使用 `python3` 或 `py -3`。
 
 ### 按 Harness 的读取方式选择
 
@@ -31,7 +40,7 @@ python KindGPT.pyz install --lang zh
 
 安装器会识别 `AGENTS.override.md`、`AGENTS.md`、`GEMINI.md`、`CLAUDE.md` 和 `.github/copilot-instructions.md`。已有一份就沿用，找不到就创建 `AGENTS.md`，有多份则提示用 `--file` 指定。其他客户端可指定项目内相对路径的 UTF-8 Markdown、MDC 或纯文本指令文件。需要额外启用条件的规则请指定宿主已经加载的文件，文件头配置会保留。各家 Harness 没有统一的配置接口。
 
-命令在指令文件末尾追加带标记的内容，安装记录放在 `.kindgpt/install.json`。普通版和公式版同时写入 `.kindgpt/progress/` 下的面板工具。精简版只写指令和安装记录。更新时保留这几部分。安装范围限当前项目，账号设置、全局偏好、Git 和系统字体保持原样。
+命令在指令文件末尾追加带标记的内容，安装记录放在 `.kindgpt/install.json`。普通版和公式版同时写入 `.kindgpt/progress/` 下的面板工具。精简版省略面板工具。两种安装方式都在 `.kindgpt/LICENSE` 保留许可证。更新时保留这几部分。安装范围限当前项目，账号设置、全局偏好、Git 和系统字体保持原样。
 
 ### 预览、检查、切换英文或卸载
 
@@ -118,3 +127,7 @@ python KindGPT.pyz remove
 | 说明评测结果或资源情况 | 呈现数据和状态 |
 
 提示词只约定助手的行为。隔离桌面、后台浏览器、资源监测与调度、Git 操作都需要运行环境提供相应工具。
+
+## 许可证
+
+[MIT 许可证](LICENSE)
