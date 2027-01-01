@@ -16,6 +16,7 @@ def build(out, fonts=False):
     installer = out / "KindGPT.pyz"
     with zipfile.ZipFile(installer, "w", compression=zipfile.ZIP_DEFLATED) as z:
         z.write(ROOT / "kindgpt.py", "__main__.py")
+        z.write(ROOT / "LICENSE", "LICENSE")
         for name in ("progress.py", "panel.html", "README.md", "README.en.md"):
             z.write(ROOT / "progress" / name, f"progress/{name}")
         for lang in ("zh", "en"):

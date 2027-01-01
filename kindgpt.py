@@ -159,6 +159,19 @@ def manage(args):
                     "托管段已被修改，请先把自定义内容移到标记之外。",
                 )
             )
+        if "license" in prior:
+            license_path = local(root, ".kindgpt/LICENSE")
+            if license_path.exists():
+                if (
+                    fingerprint(license_path.read_bytes().replace(b"\r\n", b"\n"))
+                    != prior["license"]
+                ):
+                    raise ValueError(
+                        tr("Locally edited file", "文件有本地修改") + f" {license_path}"
+                    )
+                owned.add(license_path)
+            elif args.action == "status":
+                raise ValueError(tr("Missing file", "文件缺失") + f" {license_path}")
         for key, expected in prior["assets"].items():
             path = local(root, ".kindgpt/progress/" + key)
             if path.exists():
@@ -199,6 +212,17 @@ def manage(args):
         text = prompt(LANG, mode).strip()
         tools = mode != "compact"
         assets = {}
+        license_path = local(root, ".kindgpt/LICENSE")
+        if license_path.exists() and license_path not in owned:
+            raise ValueError(
+                tr("File already exists", "文件已存在") + f" {license_path}"
+            )
+        if BUNDLE:
+            with zipfile.ZipFile(BUNDLE) as z:
+                license_text = z.read("LICENSE")
+        else:
+            license_text = (ROOT / "LICENSE").read_bytes()
+        writes[license_path] = license_text
         if tools:
             text = text.replace(
                 "`progress/progress.py`", "`.kindgpt/progress/progress.py`"
@@ -246,6 +270,7 @@ def manage(args):
             "separator": separator,
             "lang": LANG,
             "mode": mode,
+            "license": fingerprint(license_text.replace(b"\r\n", b"\n")),
             "block": fingerprint(block),
             "assets": assets,
         }
@@ -272,10 +297,18 @@ def manage(args):
     for folder in (meta.parent / "progress", meta.parent):
         if folder.is_dir() and not any(folder.iterdir()):
             folder.rmdir()
+    for path, expected in writes.items():
+        if path.read_bytes() != expected:
+            raise ValueError(tr("Could not verify", "回读不一致") + f" {path}")
     if args.action == "remove":
         print(tr("Removed KindGPT from", "已卸载 KindGPT"), dest)
     else:
-        print(tr("Installed KindGPT in", "已安装 KindGPT"), dest, LANG, mode)
+        print(
+            tr("Installed and verified KindGPT in", "已安装并验证 KindGPT"),
+            dest,
+            LANG,
+            mode,
+        )
         print(
             tr(
                 "Start a new session if your harness loads instructions at startup.",
