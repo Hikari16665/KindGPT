@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KindGPT color arrow preview</title>
+<style>
+/* FONT */
+*{box-sizing:border-box}
+:root{color-scheme:dark;--fg:#eff2f5;--muted:#a8b0bc;--bg:#101318;--rule:#343943;--panel:#1a1e25}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,sans-serif}
+main{width:min(90%,730px);margin:0 auto;padding:5vh 0}
+header,footer{display:flex;gap:10px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+header{border-bottom:1px solid var(--rule);padding-bottom:14px}
+header b{font-size:19px;letter-spacing:-.5px}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.03em;margin:30px 0 0}
+small,footer,.hint,code{color:var(--muted);font-size:13px}
+.hint{margin:4px 0 22px;font-size:15px}
+table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums}
+td,th{padding:12px 6px;border-bottom:1px solid var(--rule);white-space:normal}
+tr td:first-child,th:first-child{padding-left:0}
+td:last-child,th:last-child{text-align:right;padding-right:0}
+th{color:var(--muted);font-weight:500;font-size:13px}
+.kindgpt-arrow{margin-inline:.15em .22em}
+article{padding:18px 20px;background:var(--panel);border-radius:12px;margin:26px 0}
+article p{margin:7px 0 0}
+footer{font-size:12px}
+@media(max-width:560px){body{font-size:14px}td,th{padding:10px 3px}td:last-child,th:last-child{display:none}article{padding:15px}}
+@media(max-width:375px){td,th{font-size:13px;padding:10px 1px}}
+@media(max-width:420px){td,th{font-size:12px}th:first-child{width:25%}}
+@media print{body{--fg:#171a1c;--bg:white;--panel:#f4f5f7;--rule:#d0d5da;--muted:#525b63}}
+</style>
+<main>
+<header><b>KindGPT</b><small>Color font preview, @SIZE@ bytes</small></header>
+<h1>Four arrows for changes in performance</h1>
+<p class="hint">Sample data. Each inline arrow shows the direction and size of a change.</p>
+<table>
+<thead><tr><th>Metric</th><th>Baseline</th><th>Now</th><th>Change</th><th>Code point</th></tr></thead>
+<tbody>
+<tr><td>Task completion</td><td>78.0%</td><td>91.0%</td><td><span class="kindgpt-arrow" aria-hidden="true">@green_up@</span>Clear gain</td><td><code>%green_up%</code></td></tr>
+<tr><td>Retrieval accuracy</td><td>92.1%</td><td>92.7%</td><td><span class="kindgpt-arrow" aria-hidden="true">@blue_up@</span>Small gain</td><td><code>%blue_up%</code></td></tr>
+<tr><td>Format compliance</td><td>96.2%</td><td>95.6%</td><td><span class="kindgpt-arrow" aria-hidden="true">@yellow_down@</span>Small drop</td><td><code>%yellow_down%</code></td></tr>
+<tr><td>Required tool calls</td><td>89.0%</td><td>65.0%</td><td><span class="kindgpt-arrow" aria-hidden="true">@red_down@</span>Major drop</td><td><code>%red_down%</code></td></tr>
+</tbody></table>
+<article><small>Sample update</small>
+<p>Task completion <span class="kindgpt-arrow" aria-hidden="true">@green_up@</span>rose by 13 percentage points. Required tool use <span class="kindgpt-arrow" aria-hidden="true">@red_down@</span>fell by 24 percentage points.</p>
+<p>I’ll review the missed calls to see whether the model misunderstood the request or selected the wrong tool.</p></article>
+<footer><span>@FAMILY@</span><span>COLR v0 / CPAL, loaded on this page only</span></footer>
+</main>
+</html>

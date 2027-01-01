@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="@@locale@@">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
-<title>KindGPT 任务进度</title>
+<title>KindGPT @@title@@</title>
 <style>
 :root {
   color-scheme: light;
@@ -128,36 +128,36 @@ footer {padding:19px 2px 30px;line-height:1.8;font-size:12px}
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
 </svg>
 <header><div class="wrap row space">
-  <div class="logo row"><svg viewBox="0 0 32 28" aria-hidden="true"><g fill="currentColor" transform="skewX(-12) translate(5 0)"><rect y="13" width="7" height="14" rx="3"/><rect x="9" y="1" width="7" height="26" rx="3"/><rect x="18" y="7" width="7" height="20" rx="3" opacity=".68"/></g></svg>KindGPT<span class="brandline"></span><span class="brandtext sub">任务进度</span></div>
-  <div class="row"><span class="row sub" id="sync"></span><button class="icon" id="theme" aria-label="切换明暗主题" title="切换明暗主题"></button></div>
+  <div class="logo row"><svg viewBox="0 0 32 28" aria-hidden="true"><g fill="currentColor" transform="skewX(-12) translate(5 0)"><rect y="13" width="7" height="14" rx="3"/><rect x="9" y="1" width="7" height="26" rx="3"/><rect x="18" y="7" width="7" height="20" rx="3" opacity=".68"/></g></svg>KindGPT<span class="brandline"></span><span class="brandtext sub">@@title@@</span></div>
+  <div class="row"><span class="row sub" id="sync"></span><button class="icon" id="theme" aria-label="@@theme@@" title="@@theme@@"></button></div>
 </div></header>
 <main class="wrap">
   <div class="head row space">
-    <div class="row"><h1 id="title">正在读取进度</h1><span id="status" class="tag" aria-live="polite" hidden></span></div>
+    <div class="row"><h1 id="title">@@loading@@</h1><span id="status" class="tag" aria-live="polite" hidden></span></div>
     <div class="row sub"><span id="eta"></span><time id="updated"></time></div>
   </div>
   <div id="connection" role="status" hidden></div>
-  <section id="steps" aria-label="选择阶段"></section>
+  <section id="steps" aria-label="@@stage@@"></section>
   <div class="grid" id="grid" hidden>
     <section class="panel">
       <div class="row space">
-        <div class="legend"><h2 id="chartTitle">变化趋势</h2><div class="selectbox"><select id="metric" aria-label="选择指标"></select><svg class="ico"><use href="#i-down"/></svg></div></div>
-        <div class="row controls"><button id="zoom" aria-pressed="false">最近 50 点</button><button class="icon" id="csv" title="导出当前曲线 CSV" aria-label="导出当前曲线 CSV"><svg class="ico"><use href="#i-download"/></svg></button></div>
+        <div class="legend"><h2 id="chartTitle">@@trend@@</h2><div class="selectbox"><select id="metric" aria-label="@@choose@@"></select><svg class="ico"><use href="#i-down"/></svg></div></div>
+        <div class="row controls"><button id="zoom" aria-pressed="false">@@latest@@</button><button class="icon" id="csv" title="@@csv@@" aria-label="@@csv@@"><svg class="ico"><use href="#i-download"/></svg></button></div>
       </div>
       <p class="sub" id="empty" hidden></p>
       <div id="graph">
         <div class="row" id="reading"><strong id="value" class="big"></strong><span class="sub" id="cursor"></span></div>
-        <div id="chart"><svg id="plot" role="img" aria-label="指标曲线"></svg></div>
+        <div id="chart"><svg id="plot" role="img" aria-label="@@chart@@"></svg></div>
         <div class="toolbar">
           <button id="play"></button>
-          <input id="scrub" type="range" min="0" step="1" aria-label="回看采样点">
+          <input id="scrub" type="range" min="0" step="1" aria-label="@@scrub@@">
           <span id="position" class="sub"></span>
         </div>
         <p id="caption" class="sub" hidden></p>
       </div>
     </section>
     <aside class="panel">
-      <div class="row space"><h2>关键进展</h2><span id="count" class="sub"></span></div>
+      <div class="row space"><h2>@@events@@</h2><span id="count" class="sub"></span></div>
       <ol id="events"></ol><button id="more" hidden></button>
     </aside>
   </div>
@@ -173,8 +173,8 @@ function el(tag, text, cls) {
   if (cls) n.className = cls;
   return n;
 }
-const states = {done:["已完成","check"],running:["进行中","live"],paused:["已暂停","pause"],
-                failed:["出错","error"],waiting:["待开始",""]};
+const states = {done:["@@done@@","check"],running:["@@running@@","live"],paused:["@@paused@@","pause"],
+                failed:["@@failed@@","error"],waiting:["@@waiting@@",""]};
 const icon = name => '<svg class="ico" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
 function badge(n,state) {
   const [label,symbol] = states[state];
@@ -189,15 +189,15 @@ function theme(dark) {
 theme(matchMedia("(prefers-color-scheme: dark)").matches);
 $("theme").onclick = () => theme(document.documentElement.dataset.dark!=="true");
 const fmt = (v,digits=4) => v!==0 && Math.abs(v)<0.0001 ? v.toExponential(3)
-         : v.toLocaleString("zh-CN",{maximumFractionDigits:digits});
-const date = t => new Date(t*1000).toLocaleString("zh-CN",{
+         : v.toLocaleString("@@locale@@",{maximumFractionDigits:digits});
+const date = t => new Date(t*1000).toLocaleString("@@locale@@",{
   month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false
 });
 const duration = secs => {
   const s = Math.max(0, Math.round(secs));
-  if (s<60) return s+" 秒";
-  if (s<3600) return Math.floor(s/60)+" 分 "+s%60+" 秒";
-  return Math.floor(s/3600)+" 小时 "+Math.floor(s%3600/60)+" 分";
+  if (s<60) return s+"@@seconds@@";
+  if (s<3600) return Math.floor(s/60)+"@@minutes@@"+s%60+"@@seconds@@";
+  return Math.floor(s/3600)+"@@hour@@"+Math.floor(s%3600/60)+"@@minute@@";
 };
 let data, selected=0, expanded=false, zoom=false, watching=true, timer=null;
 let points=[], metric, index=0, axis, axes, chartStage;
@@ -225,9 +225,9 @@ function stages() {
     if (s.done!=null || s.total) {
       row.append(el("span",s.done==null?"—":fmt(s.done),"amount"),
         el("span",(s.total?"/ "+fmt(s.total)+" ":"")+s.unit,"sub"));
-    } else if (state==="waiting") row.append(el("span","等待前一阶段完成","sub"));
-    if (s.end && s.start && s.end-s.start>=1) row.append(el("span","用时 "+duration(s.end-s.start),"sub"));
-    if (!row.childNodes.length && s.start && !s.end) row.append(el("span",date(s.start)+" 开始","sub"));
+    } else if (state==="waiting") row.append(el("span","@@wait@@","sub"));
+    if (s.end && s.start && s.end-s.start>=1) row.append(el("span","@@duration@@"+duration(s.end-s.start),"sub"));
+    if (!row.childNodes.length && s.start && !s.end) row.append(el("span","@@started@@"+date(s.start),"sub"));
     const bar=el("div",null,"bar");
     if (s.total && s.done!=null || state==="done") {
       const percent = s.total && s.done!=null ? s.done/s.total*100 : 100;
@@ -241,7 +241,7 @@ function stages() {
 }
 function events() {
   const items = data.events.slice().reverse(), list = $("events");
-  $("count").textContent=items.length ? items.length+" 条" : "";
+  $("count").textContent=items.length ? String(items.length) : "";
   list.replaceChildren();
   for (const [t,i,msg,status] of items.slice(0,expanded?items.length:4)) {
     const li = el("li");
@@ -249,9 +249,9 @@ function events() {
     li.append(el("time",date(t)+"　"+data.stages[i].name),el("p",msg));
     list.append(li);
   }
-  if(!items.length) list.append(el("li","还没有阶段记录","sub"));
+  if(!items.length) list.append(el("li","@@empty@@","sub"));
   $("more").hidden=items.length<=4;
-  $("more").textContent=expanded?"收起记录":"查看全部 "+items.length+" 条记录";
+  $("more").textContent=expanded?"@@less@@":"@@more@@";
 }
 $("more").onclick=()=>{expanded=!expanded;events()};
 function render(d) {
@@ -264,12 +264,12 @@ function render(d) {
   badge($("status"),data.status);
   $("status").hidden=false;
   document.title=data.title+" / "+states[data.status][0];
-  $("eta").textContent=data.eta?"预计 "+data.eta:"";
-  $("updated").textContent=date(data.updated)+" 更新";
+  $("eta").textContent=data.eta?"@@eta@@"+data.eta:"";
+  $("updated").textContent="@@updated@@"+date(data.updated);
   $("sync").innerHTML=icon(archive||data.status==="done"?"archive":"live");
-  $("sync").append(archive?"历史快照":data.status==="done"?"更新结束":"自动更新");
-  $("origin").textContent=archive?"独立快照，回放按采样顺序进行":"本地只读面板，最近更新来自任务本身";
-  $("zone").textContent="时间按 "+Intl.DateTimeFormat().resolvedOptions().timeZone+" 显示";
+  $("sync").append(archive?"@@snapshot@@":data.status==="done"?"@@stopped@@":"@@refresh@@");
+  $("origin").textContent=archive?"@@archive@@":"@@local@@";
+  $("zone").textContent="@@zone@@"+Intl.DateTimeFormat().resolvedOptions().timeZone;
   stages();events();choose(change);
 }
 function choose(reset=false, keepMetric=!reset) {
@@ -277,14 +277,14 @@ function choose(reset=false, keepMetric=!reset) {
   const sel=$("metric"), previous=sel.value;
   if(reset || !names.includes(previous) && previous!=="") reset=true;
   const fresh=names.map(k=>new Option(k,k));
-  if(s.progress.length) fresh.push(new Option("累计完成",""));
+  if(s.progress.length) fresh.push(new Option("@@total@@",""));
   if(fresh.length!==sel.length || fresh.some((o,j)=>sel.options[j].value!==o.value)) sel.replaceChildren(...fresh);
   if (!keepMetric && fresh.length) sel.selectedIndex=0;
   if(keepMetric && (previous || chartStage?.progress.length) && fresh.some(o=>o.value===previous) && sel.value!==previous) sel.value=previous;
   metric=sel.value;
   const all=metric ? s.series[metric] : s.progress;
   $("empty").hidden=!!all.length;
-  $("empty").textContent=data.status==="done"?"本阶段没有数值记录。":"等待任务上报第一组数值，关键进展会单独记录。";
+  $("empty").textContent=data.status==="done"?"@@none@@":"@@first@@";
   $("graph").hidden=!all.length;
   sel.parentElement.hidden=!fresh.length;
   $("zoom").hidden=all.length<=50;
@@ -295,7 +295,7 @@ function choose(reset=false, keepMetric=!reset) {
   points=zoom ? all.slice(-50) : all;
   chartStage=s;
   if(!points.length) return;
-  axis=!metric?"阶段用时（秒）":(s.by_sample||[]).includes(metric)?"采样序号":s.unit;
+  axis=!metric?"@@elapsed@@":(s.by_sample||[]).includes(metric)?"@@sample@@":s.unit;
   $("caption").textContent=(s.captions||{})[metric]||"";
   $("caption").hidden=!$("caption").textContent;
   $("scrub").max=points.length-1;
@@ -308,14 +308,14 @@ $("metric").onchange=()=>choose(true,true);
 $("zoom").onclick=()=>{zoom=!zoom;choose(true,true)};
 function stop() {
   clearInterval(timer);timer=null;
-  $("play").innerHTML=icon("play")+"回放";
+  $("play").innerHTML=icon("play")+"@@play@@";
 }
 $("play").onclick=()=>{
   if(timer) {stop();return}
   watching=false;
   if(index===points.length-1) index=0;
   point(index);
-  $("play").innerHTML=icon("pause")+"暂停";
+  $("play").innerHTML=icon("pause")+"@@pause@@";
   timer=setInterval(()=>{
     if(index>=points.length-1) {stop();watching=true;return}
     index++;
@@ -374,7 +374,7 @@ function draw() {
   }
   svg+='<g id="guide"><path id="stem" stroke="var(--line)" stroke-dasharray="4 4" opacity=".7"/><circle r="9" fill="var(--line)" opacity=".16"/><circle r="4.6" stroke="var(--paper)" stroke-width="2" fill="var(--line)"/></g>';
   $("plot").innerHTML=svg;
-  $("plot").setAttribute("aria-label", $("metric").selectedOptions[0].text+"，横轴为"+axis+"，共 "+points.length+" 个采样点");
+  $("plot").setAttribute("aria-label", $("metric").selectedOptions[0].text+"@@horizontal@@"+axis+"@@count@@"+points.length+"@@samples@@");
   point(index);
 }
 function point(i) {
@@ -383,10 +383,10 @@ function point(i) {
   $("guide").setAttribute("transform","translate("+x(a)+","+y(b)+")");
   $("stem").setAttribute("d","M0 "+(top-y(b))+" V"+(bottom-y(b)));
   $("value").textContent=fmt(b)+(!metric?" "+chartStage.unit:"");
-  $("cursor").textContent=metric?(axis==="采样序号"?"第 "+fmt(a)+" 次采样":fmt(a)+" "+axis):"阶段用时 "+fmt(a,2)+" 秒";
+  $("cursor").textContent=metric?(axis==="@@sample@@"?"@@number@@"+fmt(a)+"@@suffix@@":fmt(a)+" "+axis):"@@time@@"+fmt(a,2)+"@@seconds@@";
   $("position").textContent=fmt(i+1)+" / "+fmt(points.length);
   $("scrub").value=i;
-  $("scrub").setAttribute("aria-valuetext",$("cursor").textContent+"，"+$("value").textContent);
+  $("scrub").setAttribute("aria-valuetext",$("cursor").textContent+"@@comma@@"+$("value").textContent);
 }
 function inspect(e) {
   if(timer||!axes) return;
@@ -411,7 +411,7 @@ else {
   window.kindProgress = d=>{
     render(d);
     const quiet=Math.floor((Date.now()/1000-d.updated)/60);
-    warning(quiet>=5&&d.status==="running"?"已有 "+quiet+" 分钟没有新记录，以下为最近上报的进度。":"");
+    warning(quiet>=5&&d.status==="running"?"@@stale@@"+quiet+"@@quiet@@":"");
     if(d.status==="done") clearTimeout(polling);
   };
   let loading=false;
@@ -427,7 +427,7 @@ else {
     }
     script.onload=next;
     script.onerror=()=>{
-      warning(data?"连接已中断，保留上次记录。恢复连接后会自动更新。":"暂时无法读取进度。请检查面板目录中的 state.js，或使用本机只读地址。");
+      warning(data?"@@disconnect@@":"@@missing@@");
       next();
     };
     document.head.append(script);

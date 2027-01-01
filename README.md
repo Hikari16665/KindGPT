@@ -1,12 +1,58 @@
 # KindGPT
 
-KindGPT 是一份可编辑的 AI 助手提示词，适合希望助手少打断工作、用熟悉的语言解释问题、交付可直接使用的内容的人。
+简体中文 / [English](README.en.md)
 
-## 快速开始
+KindGPT 是一份中英双语的助手提示词。它把常规进度放在一张页面里，减少对用户工作的打扰，并按实际读者的需要写作。提示词的语言不会锁定助手的回复语言。
+
+## 一行安装到当前仓库
+
+将完整包根目录的 `KindGPT.pyz` 放到目标项目根目录，在该目录用 Python 3.10 或更高版本运行。
+
+```sh
+python KindGPT.pyz install --lang zh
+```
+
+**给任意助手的一句话**　把安装包或源码目录提供给助手，再发送下面这句话。
+
+> 请把中文版 KindGPT 只安装到当前仓库，使用你实际读取的项目指令文件，保留原有规则并验证安装结果。如果你无法写入项目，请给我可直接粘贴的定稿。
+
+使用源码时，在 KindGPT 根目录运行 `python kindgpt.py install --lang zh --repo ../my-project`，将最后的路径换成目标项目。运行 `python package.py` 可生成 `build/KindGPT.pyz`。安装器可离线运行，无需额外依赖。部分系统使用 `python3` 或 `py -3`。
+
+### 按 Harness 的读取方式选择
+
+| 使用场景 | 命令或文件 |
+| --- | --- |
+| 自动识别项目指令 | `python KindGPT.pyz install --lang zh` |
+| 指定项目指令文件 | `python KindGPT.pyz install --lang zh --file GEMINI.md` |
+| 已确认支持行内彩色公式 | `python KindGPT.pyz install --lang zh --mode math` |
+| 指令栏较短 | `python KindGPT.pyz export --lang zh --mode compact` 或[复制精简版](compact/zh.md) |
+| 只能粘贴自定义指令 | `python KindGPT.pyz export --lang zh` 或复制完整包的 `build/text/KindGPT.md` |
+| 只支持普通对话 | 把导出内容粘贴到会话开头，作用范围限本次会话。 |
+
+安装器会识别 `AGENTS.override.md`、`AGENTS.md`、`GEMINI.md`、`CLAUDE.md` 和 `.github/copilot-instructions.md`。已有一份就沿用，找不到就创建 `AGENTS.md`，有多份则提示用 `--file` 指定。其他客户端可指定项目内相对路径的 UTF-8 Markdown、MDC 或纯文本指令文件。需要额外启用条件的规则请指定宿主已经加载的文件，文件头配置会保留。各家 Harness 没有统一的配置接口。
+
+命令在指令文件末尾追加带标记的内容，安装记录放在 `.kindgpt/install.json`。普通版和公式版同时写入 `.kindgpt/progress/` 下的面板工具。精简版只写指令和安装记录。更新时保留这几部分。安装范围限当前项目，账号设置、全局偏好、Git 和系统字体保持原样。
+
+### 预览、检查、切换英文或卸载
+
+```sh
+python KindGPT.pyz install --lang zh --dry-run
+python KindGPT.pyz status
+python KindGPT.pyz install --lang en
+python KindGPT.pyz remove
+```
+
+再次安装即可更新。省略语言和模式时沿用当前选择。自定义规则写在标记之外。托管段或随包工具被手动改过时，安装器会停止，请先另存修改。更换目标文件前先卸载。卸载会保留其他内容。
+
+`status` 核对本地文件。若宿主启动时读取指令，请新建会话，询问当前项目加载了哪些规则及进度工具的位置。仅支持文本的客户端需要将导出内容保存到其指令栏。
+
+## 可选的首次适配
+
+仓库命令直接使用定稿。需要助手按宿主能力选择显示方式时，可单独使用下方安装模板。
 
 **首次安装**　将 [KindGPT 安装版](KindGPT.md) 的内容加入助手的系统指令，保留原有项目约定。支持后台委派和配置写入的助手会先告诉你预计用时，再请一位子代理适配当前界面。
 
-> KindGPT：安装成功。我会请一位子代理在后台完成首次设置，让报告里的彩色箭头适配当前界面。
+> KindGPT：已加载安装指令。我会请一位子代理在后台完成首次设置，让报告里的彩色箭头适配当前界面。
 
 设置保存并核对后，主助手会告诉你怎样看到新效果。例如，网页版需要重新加载时会提示「KindGPT 已设置完成，刷新页面即可看到新效果。」需要重启时会写出应用名称。能直接生效或只需新建会话时，按实际情况提示。
 

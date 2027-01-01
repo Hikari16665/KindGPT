@@ -4,10 +4,97 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+DEFAULT_LANG = "zh"
+LABELS = {
+    "locale": ["zh-CN", "en-US"],
+    "title": ["任务进度", "Task progress"],
+    "theme": ["切换明暗主题", "Toggle color theme"],
+    "loading": ["正在读取进度", "Loading progress"],
+    "stage": ["选择阶段", "Choose a stage"],
+    "trend": ["变化趋势", "Trend"],
+    "choose": ["选择指标", "Select a metric"],
+    "latest": ["最近 50 点", "Last 50"],
+    "csv": ["导出当前曲线 CSV", "Download this series as CSV"],
+    "chart": ["指标曲线", "Metric history"],
+    "scrub": ["回看采样点", "Review samples"],
+    "events": ["关键进展", "Milestones"],
+    "done": ["已完成", "Complete"],
+    "running": ["进行中", "Running"],
+    "paused": ["已暂停", "Paused"],
+    "failed": ["出错", "Failed"],
+    "waiting": ["待开始", "Pending"],
+    "hour": [" 小时 ", " h "],
+    "minutes": [" 分 ", " min "],
+    "minute": [" 分", " min"],
+    "seconds": [" 秒", " s"],
+    "wait": ["等待前一阶段完成", "Waiting for the previous stage"],
+    "duration": ["用时 ", "Elapsed "],
+    "started": ["开始于 ", "Started "],
+    "empty": ["还没有阶段记录", "No milestones yet"],
+    "less": ["收起记录", "Show fewer"],
+    "more": ["查看全部记录", "Show all"],
+    "eta": ["预计 ", "ETA "],
+    "updated": ["更新于 ", "Updated "],
+    "snapshot": ["历史快照", "Snapshot"],
+    "stopped": ["更新结束", "Final"],
+    "refresh": ["自动更新", "Live"],
+    "archive": [
+        "独立快照，回放按采样顺序进行",
+        "Offline snapshot, replay follows sample order",
+    ],
+    "local": [
+        "本地只读面板，最近更新来自任务本身",
+        "Local read-only view of reported progress",
+    ],
+    "zone": ["时区 ", "Time zone "],
+    "total": ["累计完成", "Completed"],
+    "none": ["本阶段没有数值记录。", "No measurements in this stage."],
+    "first": [
+        "等待任务上报第一组数值，关键进展会单独记录。",
+        "Waiting for the first measurement. Milestones appear separately.",
+    ],
+    "elapsed": ["阶段用时（秒）", "Stage time (s)"],
+    "sample": ["采样序号", "Sample number"],
+    "play": ["回放", "Replay"],
+    "pause": ["暂停", "Pause"],
+    "horizontal": ["，横轴为", ", horizontal axis "],
+    "count": ["，共 ", ", "],
+    "samples": [" 个采样点", " samples"],
+    "number": ["第 ", "Sample "],
+    "suffix": [" 次采样", ""],
+    "time": ["阶段用时 ", "Elapsed "],
+    "stale": ["已有 ", "No new data for "],
+    "quiet": [
+        " 分钟没有新记录，以下为最近上报的进度。",
+        " minutes. Showing the last report.",
+    ],
+    "disconnect": [
+        "连接已中断，保留上次记录。恢复连接后会自动更新。",
+        "Connection lost. Keeping the last report and retrying.",
+    ],
+    "missing": [
+        "暂时无法读取进度。请检查面板目录中的 state.js，或使用本机只读地址。",
+        "Unable to load progress. Keep state.js next to this page or use the local server.",
+    ],
+    "comma": ["，", ", "],
+}
+
+
+def template(lang):
+    if lang not in ("zh", "en"):
+        raise ValueError("Expected zh or en")
+    return re.sub(
+        r"@@(\w+)@@",
+        lambda m: LABELS[m[1]][lang == "en"],
+        TEMPLATE.read_text(encoding="utf-8"),
+    )
+
 
 TEMPLATE = Path(__file__).with_name("panel.html")
 PREFIX = "window.kindProgress("
@@ -45,17 +132,38 @@ class Board:
 
     @classmethod
     def create(
-        cls, directory, title, stages=None, unit="项", total=None, note="", eta=""
+        cls,
+        directory,
+        title,
+        stages=None,
+        unit=None,
+        total=None,
+        note="",
+        eta="",
+        lang=DEFAULT_LANG,
     ):
+        unit = unit or ("items" if lang == "en" else "项")
         root = Path(directory).resolve()
         root.mkdir(parents=True, exist_ok=True)
         if any(root.iterdir()):
-            raise ValueError("请使用空目录。更新现有面板请用 update。")
-        labels = stages or ["任务进度"]
+            raise ValueError(
+                "Use an empty directory or use update to resume an existing board."
+                if lang == "en"
+                else "请使用空目录。更新现有面板请用 update。"
+            )
+        labels = stages or ["Progress" if lang == "en" else "任务进度"]
         if not all(labels) or len(set(labels)) != len(labels):
-            raise ValueError("阶段名称不能重复或为空")
+            raise ValueError(
+                "Stage names must be unique and nonempty."
+                if lang == "en"
+                else "阶段名称不能重复或为空"
+            )
         if total is not None and total <= 0:
-            raise ValueError("总量应大于零，未知时省略")
+            raise ValueError(
+                "Use a positive total or omit it."
+                if lang == "en"
+                else "总量应大于零，未知时省略"
+            )
         now = time.time()
         steps = [
             {
@@ -71,6 +179,7 @@ class Board:
         steps[0].update(start=now, total=total, done=0 if total else None)
         data = {
             "title": title,
+            "lang": lang,
             "stages": steps,
             "current": 0,
             "status": "running",
@@ -80,7 +189,7 @@ class Board:
         }
         if note:
             data["events"].append([now, 0, note, "running"])
-        page = TEMPLATE.read_text(encoding="utf-8")
+        page = template(lang)
         write(root / "state.js", PREFIX + encode(data) + ");")
         write(root / "index.html", page)
         return cls(root)
@@ -98,31 +207,55 @@ class Board:
         status="running",
     ):
         if status not in ("running", "paused", "failed", "done"):
-            raise ValueError("未知任务状态")
+            raise ValueError(
+                "Unknown task state."
+                if self.data.get("lang", DEFAULT_LANG) == "en"
+                else "未知任务状态"
+            )
         d = self.data
         if d["status"] == "done":
-            raise ValueError("任务已结束，请为新任务创建独立目录")
+            raise ValueError(
+                "This run is complete. Use a new directory for a new run."
+                if self.data.get("lang", DEFAULT_LANG) == "en"
+                else "任务已结束，请为新任务创建独立目录"
+            )
         now = time.time()
         i = d["current"]
         s = d["stages"][i]
         advance = stage is not None and stage != s["name"]
         if advance:
             if i + 1 >= len(d["stages"]) or stage != d["stages"][i + 1]["name"]:
-                raise ValueError("请按初始化时的顺序切换阶段")
+                raise ValueError(
+                    "Advance to the next planned stage."
+                    if self.data.get("lang", DEFAULT_LANG) == "en"
+                    else "请按初始化时的顺序切换阶段"
+                )
             i += 1
             s = d["stages"][i]
         if status == "done" and i != len(d["stages"]) - 1:
-            raise ValueError("还有未执行的阶段")
+            raise ValueError(
+                "There are pending stages."
+                if self.data.get("lang", DEFAULT_LANG) == "en"
+                else "还有未执行的阶段"
+            )
         count = s["done"] if done is None else done
         maximum = s["total"] if total is None else total
         if maximum is not None and maximum <= 0:
-            raise ValueError("总量应大于零，未知时省略")
+            raise ValueError(
+                "Use a positive total or omit it."
+                if self.data.get("lang", DEFAULT_LANG) == "en"
+                else "总量应大于零，未知时省略"
+            )
         if count is not None and (
             not isinstance(count, int)
             or count < (s["done"] or 0)
             or (maximum and count > maximum)
         ):
-            raise ValueError("进度须单调递增且不超过总量")
+            raise ValueError(
+                "Counts must be nondecreasing and within the total."
+                if self.data.get("lang", DEFAULT_LANG) == "en"
+                else "进度须单调递增且不超过总量"
+            )
         if metrics and not all(
             isinstance(k, str)
             and k
@@ -131,7 +264,11 @@ class Board:
             and math.isfinite(v)
             for k, v in metrics.items()
         ):
-            raise ValueError("指标需要名称和有限数值")
+            raise ValueError(
+                "Each metric needs a name and a finite value."
+                if self.data.get("lang", DEFAULT_LANG) == "en"
+                else "指标需要名称和有限数值"
+            )
         if advance:
             d["stages"][i - 1]["end"] = now
             s["start"] = now
@@ -168,7 +305,11 @@ class Board:
     def snapshot(self, output=None):
         dest = Path(output).resolve() if output else self.root / "snapshot.html"
         if dest in (self.path, self.root / "index.html"):
-            raise ValueError("请将快照另存为单独的 HTML 文件")
+            raise ValueError(
+                "Use a separate HTML file for the snapshot."
+                if self.data.get("lang", DEFAULT_LANG) == "en"
+                else "请将快照另存为单独的 HTML 文件"
+            )
         page = (self.root / "index.html").read_text(encoding="utf-8")
         write(dest, page.replace(MARKER, encode(self.data), 1))
         return dest
@@ -208,25 +349,44 @@ def server(root, port=0):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="KindGPT 实时任务面板")
+    en = (
+        sys.argv[sys.argv.index("--lang") + 1] == "en"
+        if "--lang" in sys.argv[:-1]
+        else DEFAULT_LANG == "en"
+    )
+    ap = argparse.ArgumentParser(
+        description=("KindGPT live task board" if en else "KindGPT 实时任务面板")
+    )
     commands = ap.add_subparsers(dest="cmd", required=True)
     for cmd, help_text in [
-        ("init", "新建面板"),
-        ("update", "更新或继续"),
-        ("pause", "标记暂停"),
-        ("fail", "记录失败"),
-        ("finish", "完成并归档"),
-        ("snapshot", "另存单文件快照"),
-        ("serve", "只在本机提供只读页面"),
-        ("feed", "从标准输入逐行读取 JSON 更新"),
+        ("init", ("create a board" if en else "新建面板")),
+        ("update", ("update or resume" if en else "更新或继续")),
+        ("pause", ("record a pause" if en else "标记暂停")),
+        ("fail", ("record a failure" if en else "记录失败")),
+        ("finish", ("finish and archive" if en else "完成并归档")),
+        ("snapshot", ("save an offline snapshot" if en else "另存单文件快照")),
+        ("serve", ("serve on loopback only" if en else "只在本机提供只读页面")),
+        (
+            "feed",
+            (
+                "read one JSON update per line from stdin"
+                if en
+                else "从标准输入逐行读取 JSON 更新"
+            ),
+        ),
     ]:
         p = commands.add_parser(cmd, help=help_text)
-        p.add_argument("directory", type=Path, help="任务专用目录")
+        p.add_argument(
+            "directory",
+            type=Path,
+            help=("dedicated run directory" if en else "任务专用目录"),
+        )
         if cmd == "init":
+            p.add_argument("--lang", choices=["zh", "en"], default=DEFAULT_LANG)
             p.add_argument("--title", required=True)
             p.add_argument("--stages", nargs="+")
         if cmd in ("init", "update", "pause", "fail", "finish"):
-            p.add_argument("--unit", default="项" if cmd == "init" else None)
+            p.add_argument("--unit", default=None)
             p.add_argument("--total", type=int)
             p.add_argument("--note", default="")
             p.add_argument("--eta", default="" if cmd == "init" else None)
@@ -234,13 +394,25 @@ def main():
                 p.add_argument("--stage")
                 p.add_argument("--done", type=int)
                 p.add_argument(
-                    "--metric", action="append", default=[], metavar="名称=值"
+                    "--metric",
+                    action="append",
+                    default=[],
+                    metavar=("NAME=VALUE" if en else "名称=值"),
                 )
         if cmd == "snapshot":
             p.add_argument("--output", type=Path)
         if cmd == "serve":
             p.add_argument("--port", type=int, default=0)
-            p.add_argument("--grace", type=int, default=120, help="完成后服务保留秒数")
+            p.add_argument(
+                "--grace",
+                type=int,
+                default=120,
+                help=(
+                    "seconds to keep serving after completion"
+                    if en
+                    else "完成后服务保留秒数"
+                ),
+            )
     args = vars(ap.parse_args())
     cmd = args.pop("cmd")
     directory = args.pop("directory")

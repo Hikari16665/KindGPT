@@ -2,6 +2,13 @@
 
 from io import BytesIO
 
+LANGUAGE = "zh"
+
+
+def tr(zh, en):
+    return en if LANGUAGE == "en" else zh
+
+
 ARROWS = (
     ("green_up", "明显改善", "↑", "#31D87B"),
     ("blue_up", "轻微改善", "↑", "#4DA6FF"),
@@ -94,5 +101,10 @@ def make_font(codes, family):
     fb.save(out)
     with TTFont(BytesIO(out.getvalue())) as check:
         if set(check.getBestCmap()) != set(codes):
-            raise ValueError("生成的字体映射与选定编号不一致")
+            raise ValueError(
+                tr(
+                    "生成的字体映射与选定编号不一致",
+                    "The generated font mapping does not match the selected codes.",
+                )
+            )
     return out.getvalue()
