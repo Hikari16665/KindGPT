@@ -11,7 +11,7 @@ from font import ARROWS, make_font
 from fontTools.ttLib import TTCollection, TTFont
 from slots import choose, coverage, inventory, reserve
 
-from build import BEGIN, END, assets, main, replace_once, report_rules
+from build import BEGIN, END, HERE, apply_once, assets, main, replace_once, report_rules
 
 
 class ArrowTests(unittest.TestCase):
@@ -110,6 +110,49 @@ class ArrowTests(unittest.TestCase):
                 patch("slots.windows_fonts", return_value=[file.parent, file]),
             ):
                 self.assertTrue(set(codes).issubset(inventory([])))
+
+    def test_install_prompt_is_one_time(self):
+        source = (HERE.parent / "KindGPT.md").read_text(encoding="utf-8")
+        setup = source.split(BEGIN)[1].split(END)[0]
+        for cue in (
+            "主助手先通知",
+            "交给一位子代理",
+            "设置并保存",
+            "主助手核实后通知一次",
+            "刷新页面",
+            "重启",
+            "新建会话",
+            "即时生效",
+        ):
+            self.assertIn(cue, setup)
+        for mode in ("math", "text", "font"):
+            rules = report_rules(mode, choose(set()))
+            final = replace_once(source, rules)
+            self.assertIn(rules, final)
+            for cue in (
+                BEGIN,
+                END,
+                "KindGPT 首次设置",
+                "KindGPT 已设置完成",
+                "主助手先通知",
+            ):
+                self.assertNotIn(cue, final)
+
+    def test_do_not_report_success_on_invalid_setup(self):
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d) / "settings.md"
+            source = (BEGIN + "setup" + END).encode()
+            target.write_bytes(source)
+            for bad in ("", "  ", BEGIN, END):
+                with self.assertRaises(ValueError):
+                    apply_once(target, bad)
+                self.assertEqual(target.read_bytes(), source)
+            with (
+                patch.object(Path, "write_bytes", return_value=0),
+                self.assertRaisesRegex(RuntimeError, "回读"),
+            ):
+                apply_once(target, report_rules("math"))
+            self.assertEqual(target.read_bytes(), source)
 
     def test_apply_once_no_scan(self):
         with tempfile.TemporaryDirectory() as d:

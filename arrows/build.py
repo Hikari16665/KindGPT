@@ -25,6 +25,19 @@ def replace_once(text, rules):
     return text.split(BEGIN)[0] + rules + text.split(END)[1]
 
 
+def apply_once(dest, rules):
+    """Write the chosen rules once, then verify the saved prompt before reporting."""
+    if not rules.strip() or BEGIN in rules or END in rules:
+        raise ValueError("定稿规则为空或仍含安装标记。")
+    original = dest.read_bytes()
+    new = replace_once(original.decode("utf-8"), rules.strip()).encode("utf-8")
+    if dest.read_bytes() != original:
+        raise RuntimeError("配置在设置期间发生变化，请重新读取目标。")
+    dest.write_bytes(new)
+    if dest.read_bytes() != new:
+        raise RuntimeError("回读与定稿不一致，未能确认设置完成。")
+
+
 def report_rules(mode, codes=None):
     if mode == "text":
         return "报告使用普通字符 ↑ 和 ↓，配合「轻微改善」「明显改善」「轻微退步」「严重退步」等文字说明幅度。"
@@ -146,12 +159,8 @@ def main():
         dest = args.apply
         if dest.samefile(source):
             raise ValueError("通用源模板保持不变。请选择目标系统提示词的副本。")
-        new = replace_once(
-            dest.read_bytes().decode("utf-8"),
-            (out / "rules.md").read_text(encoding="utf-8").strip(),
-        )
-        dest.write_bytes(new.encode("utf-8"))
-        print("已替换一次性配置段，其余指令保留。")
+        apply_once(dest, (out / "rules.md").read_text(encoding="utf-8"))
+        print(f"配置已写入并回读核对，首次设置段已移除。目标文件 {dest}")
         return
     files = {}
     codes = None
