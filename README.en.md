@@ -1,4 +1,4 @@
-# KindGPT
+<h1 align="center"><img src="assets/kindgpt.svg" alt="KindGPT" width="100%"></h1>
 
 [简体中文](README.md) / English
 
