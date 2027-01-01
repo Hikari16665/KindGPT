@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>KindGPT 任务进度</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#f5f7f6;--paper:#fff;--ink:#172824;--dim:#62736e;--muted:#eaf0ed;--rule:#dfe7e3;
+  --green:#08795b;--line:#099e76;--wash:#e5f6ef;--shade:#f3fbf7;--warn:#985506;--red:#be4141;
+  --shadow:0 2px 4px #183f2c04;
+}
+:root[data-dark="true"] {
+  color-scheme:dark;
+  --bg:#111817;--paper:#192220;--ink:#eaf5f1;--dim:#a3b8b1;--muted:#2b3935;--rule:#30413b;
+  --green:#72e0b9;--line:#45d5a5;--wash:#153c30;--shade:#1a3029;--warn:#ffd184;--red:#ff9289;
+}
+* {box-sizing:border-box}
+[hidden]{display:none!important}
+body {margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 system-ui,"Noto Sans CJK SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+body,button,select {font-family:system-ui,"Noto Sans CJK SC","Microsoft Yahei",sans-serif}
+h1,h2,p {margin:0}
+button,select {color:inherit;background:none;cursor:pointer;font-size:inherit;font-weight:inherit;border:none;padding:0;font-variant-numeric:tabular-nums}
+button:disabled {opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible {outline:3px solid var(--line);outline-offset:3px}
+button:not(:disabled):hover {color:var(--green);background:var(--shade)}
+.wrap {width:min(1180px,92%);margin:auto}
+.row {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.space {justify-content:space-between}
+header {background:var(--paper);border-bottom:1px solid var(--rule)}
+header .wrap {min-height:65px}
+.logo {font-size:18px;letter-spacing:-.5px;font-weight:720;gap:9px}
+.logo svg {color:var(--line);width:30px;height:28px}
+.brandline {width:1px;height:18px;background:var(--rule);margin:0 6px}
+.sub,.tag,footer {font-size:13px;color:var(--dim);letter-spacing:0;font-weight:450}
+.ico {height:17px;width:17px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.icon {display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:var(--dim)}
+#theme {border:1px solid var(--rule)}
+.head {padding:32px 0 22px;gap:14px}
+h1 {font-size:clamp(23px,2.6vw,31px);font-weight:680;letter-spacing:-.8px;line-height:1.35;overflow-wrap:anywhere}
+h2 {font-size:16px;font-weight:630}
+.tag {display:inline-flex;align-items:center;border-radius:99px;background:var(--wash);color:var(--green);gap:5px;padding:4px 10px;font-size:12px;font-weight:570}
+.tag .ico{width:14px;height:14px}
+[data-tone=paused],#connection {color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,var(--paper))}
+[data-tone=failed] {color:var(--red);background:color-mix(in srgb,var(--red) 9%,var(--paper))}
+#connection {padding:10px 16px;border-radius:10px;margin:0 0 18px;font-size:13px}
+#steps {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:14px;margin-bottom:20px}
+.panel,.stage {border-radius:17px;box-shadow:var(--shadow);background:var(--paper);border:1px solid var(--rule);min-width:0}
+.stage {padding:19px 22px;display:grid;align-content:start;text-align:left;gap:14px;overflow-wrap:anywhere}
+.stage[aria-pressed="true"] {border-color:var(--line);box-shadow:0 0 0 1px var(--line);background:var(--shade)}
+.stage:disabled {opacity:1;background:transparent;border-style:dashed;color:var(--dim)}
+.stage strong {font-size:16px;font-weight:620}
+.stage .num {font-size:12px;line-height:1.2;letter-spacing:.4px;font-weight:640;color:var(--dim);border:1px solid var(--rule);border-radius:7px;padding:5px 7px}
+.stage[aria-pressed=true] .num {background:var(--green);color:var(--paper);border-color:transparent}
+.bar {background:var(--muted);height:7px;border-radius:8px;overflow:hidden}
+.fill {background:var(--line);height:100%;border-radius:8px;transition:width .4s}
+.stage:not([aria-pressed=true]) .fill {background:color-mix(in srgb,var(--line) 64%,var(--muted))}
+.stage .amount {font-size:18px;letter-spacing:-.3px;font-weight:600}
+.stage .bottom {gap:8px;line-height:1.4;align-items:baseline}
+.stage .percent {font-size:14px;color:var(--green);font-weight:600;margin-left:auto}
+#eta {color:var(--green);font-weight:550}
+.grid {display:grid;grid-template-columns:minmax(0,2.18fr) minmax(300px,1fr);gap:20px;align-items:start}
+.panel {padding:23px 25px}
+.controls {gap:8px}
+select {appearance:none;background:var(--bg);border:1px solid var(--rule);border-radius:9px;padding:7px 32px 7px 12px;max-width:100%;font-size:14px;font-weight:550}
+option {color:var(--ink);background:var(--paper)}
+.selectbox {position:relative;max-width:100%}
+.selectbox svg {position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none}
+.legend {display:flex;min-width:0;align-items:center;gap:9px;flex-wrap:wrap}
+.big {font-weight:630;letter-spacing:-1.35px;font-size:32px;line-height:1.25;overflow-wrap:anywhere}
+#reading {margin:15px 0 6px;align-items:baseline}
+#chart {position:relative;width:100%;height:256px;touch-action:pan-y;cursor:crosshair}
+#plot {display:block;overflow:visible;width:100%;height:100%}
+#plot text {font-size:11.5px;fill:var(--dim);font-family:inherit}
+#empty {display:grid;place-items:center;text-align:center;min-height:165px;border-radius:12px;background:var(--bg);margin-top:20px;padding:15px}
+.toolbar {display:flex;align-items:center;gap:15px;padding-top:14px;margin-top:9px;border-top:1px solid var(--muted)}
+#play {height:34px;border-radius:9px;display:flex;gap:6px;padding:0 10px;align-items:center;font-size:13px;font-weight:560;color:var(--green);background:var(--wash);flex:none}
+#scrub {margin:0;min-width:24px;height:22px;width:100%;accent-color:var(--green);cursor:pointer}
+#position {white-space:nowrap;font-size:12px}
+#zoom {padding:6px 10px;border-radius:8px;font-size:13px;color:var(--dim)}
+#zoom[aria-pressed=true] {background:var(--wash);color:var(--green)}
+#caption {margin-top:12px;font-size:12px}
+#events {padding:0;list-style:none;margin:22px 0 0}
+#events li {padding:0 0 23px 24px;position:relative}
+#events li:last-child {padding-bottom:0}
+#events li:not(:last-child)::before {content:"";position:absolute;left:5px;top:11px;bottom:-8px;width:1px;background:var(--rule)}
+#events li::after {content:"";position:absolute;width:8px;height:8px;top:6px;left:1.5px;border-radius:50%;background:var(--dim);box-shadow:0 0 0 4px var(--paper)}
+#events li:first-child::after {background:var(--line);box-shadow:0 0 0 4px var(--wash)}
+#events li[data-tone=failed]::after {background:var(--red)}
+#events li[data-tone=paused]::after {background:var(--warn)}
+#events li {background:none;color:inherit}
+#events p {font-size:14px;line-height:1.7;overflow-wrap:anywhere;margin-top:5px;white-space:pre-wrap}
+#events time {font-size:12px;color:var(--dim)}
+#events li:first-child time {color:var(--green)}
+#more {margin-top:14px;color:var(--green);font-size:13px;padding:5px}
+footer {padding:19px 2px 30px;line-height:1.8;font-size:12px}
+#sync {gap:6px}
+#sync .ico {width:15px}
+@media(max-width:900px){.grid{grid-template-columns:100%}#chart{height:230px}.head{padding-top:22px}}
+@media(max-width:600px){
+ .wrap{width:calc(100% - 28px)}
+ header .wrap{min-height:55px}
+ .logo{font-size:16px;gap:6px}.logo svg{width:26px}.brandline,.brandtext{display:none}
+ .panel,.stage{padding:17px 16px;border-radius:14px}.stage{gap:10px}
+ #steps,.grid{gap:12px}#steps{margin-bottom:12px}
+ #chart{height:210px}.head{gap:8px;padding-bottom:16px}
+ .toolbar{gap:9px}.big{font-size:28px}.selectbox{max-width:100%}
+ .stage strong,h2{font-size:15px}.sub{font-size:12px}
+ .controls{gap:3px}.icon{width:36px;height:36px}#play{height:38px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 9a9 9 0 1 1 0 7M4 4v5h5m3-2v5l3 2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-live" viewBox="0 0 24 24"><path d="M1 12h5l4-8 5 16 3-8h5"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+<symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v.3"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+</svg>
+<header><div class="wrap row space">
+  <div class="logo row"><svg viewBox="0 0 32 28" aria-hidden="true"><g fill="currentColor" transform="skewX(-12) translate(5 0)"><rect y="13" width="7" height="14" rx="3"/><rect x="9" y="1" width="7" height="26" rx="3"/><rect x="18" y="7" width="7" height="20" rx="3" opacity=".68"/></g></svg>KindGPT<span class="brandline"></span><span class="brandtext sub">任务进度</span></div>
+  <div class="row"><span class="row sub" id="sync"></span><button class="icon" id="theme" aria-label="切换明暗主题" title="切换明暗主题"></button></div>
+</div></header>
+<main class="wrap">
+  <div class="head row space">
+    <div class="row"><h1 id="title">正在读取进度</h1><span id="status" class="tag" aria-live="polite" hidden></span></div>
+    <div class="row sub"><span id="eta"></span><time id="updated"></time></div>
+  </div>
+  <div id="connection" role="status" hidden></div>
+  <section id="steps" aria-label="选择阶段"></section>
+  <div class="grid" id="grid" hidden>
+    <section class="panel">
+      <div class="row space">
+        <div class="legend"><h2 id="chartTitle">变化趋势</h2><div class="selectbox"><select id="metric" aria-label="选择指标"></select><svg class="ico"><use href="#i-down"/></svg></div></div>
+        <div class="row controls"><button id="zoom" aria-pressed="false">最近 50 点</button><button class="icon" id="csv" title="导出当前曲线 CSV" aria-label="导出当前曲线 CSV"><svg class="ico"><use href="#i-download"/></svg></button></div>
+      </div>
+      <p class="sub" id="empty" hidden></p>
+      <div id="graph">
+        <div class="row" id="reading"><strong id="value" class="big"></strong><span class="sub" id="cursor"></span></div>
+        <div id="chart"><svg id="plot" role="img" aria-label="指标曲线"></svg></div>
+        <div class="toolbar">
+          <button id="play"></button>
+          <input id="scrub" type="range" min="0" step="1" aria-label="回看采样点">
+          <span id="position" class="sub"></span>
+        </div>
+        <p id="caption" class="sub" hidden></p>
+      </div>
+    </section>
+    <aside class="panel">
+      <div class="row space"><h2>关键进展</h2><span id="count" class="sub"></span></div>
+      <ol id="events"></ol><button id="more" hidden></button>
+    </aside>
+  </div>
+  <footer class="row space"><span id="origin"></span><span id="zone"></span></footer>
+</main>
+<script>
+"use strict";
+const archive = null /* kindgpt:archive */;
+const $ = id => document.getElementById(id);
+function el(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text != null) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+const states = {done:["已完成","check"],running:["进行中","live"],paused:["已暂停","pause"],
+                failed:["出错","error"],waiting:["待开始",""]};
+const icon = name => '<svg class="ico" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
+function badge(n,state) {
+  const [label,symbol] = states[state];
+  n.dataset.tone = state;
+  n.innerHTML = symbol ? icon(symbol) : "";
+  n.append(label);
+}
+function theme(dark) {
+  document.documentElement.dataset.dark = dark;
+  $("theme").innerHTML = icon(dark?"sun":"moon");
+}
+theme(matchMedia("(prefers-color-scheme: dark)").matches);
+$("theme").onclick = () => theme(document.documentElement.dataset.dark!=="true");
+const fmt = (v,digits=4) => v!==0 && Math.abs(v)<0.0001 ? v.toExponential(3)
+         : v.toLocaleString("zh-CN",{maximumFractionDigits:digits});
+const date = t => new Date(t*1000).toLocaleString("zh-CN",{
+  month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false
+});
+const duration = secs => {
+  const s = Math.max(0, Math.round(secs));
+  if (s<60) return s+" 秒";
+  if (s<3600) return Math.floor(s/60)+" 分 "+s%60+" 秒";
+  return Math.floor(s/3600)+" 小时 "+Math.floor(s%3600/60)+" 分";
+};
+let data, selected=0, expanded=false, zoom=false, watching=true, timer=null;
+let points=[], metric, index=0, axis, axes, chartStage;
+function stages() {
+  const list = $("steps");
+  data.stages.forEach((s,i)=>{
+    const state = i<data.current?"done":i>data.current?"waiting":data.status;
+    let b = list.children[i];
+    if (!b) {
+      b = el("button",null,"stage");
+      b.onclick=()=>{
+        if(selected!==i) {selected=i; zoom=false; stages(); choose(true)}
+      };
+      list.append(b);
+    }
+    b.disabled = state==="waiting";
+    b.setAttribute("aria-pressed", selected===i);
+    const head = el("div",null,"row space");
+    const group = el("div",null,"row");
+    group.append(el("span",String(i+1).padStart(2,"0"),"num"),el("strong",s.name));
+    const tag = el("span",null,"tag");
+    badge(tag,state);
+    head.append(group,tag);
+    const row = el("div",null,"row bottom");
+    if (s.done!=null || s.total) {
+      row.append(el("span",s.done==null?"—":fmt(s.done),"amount"),
+        el("span",(s.total?"/ "+fmt(s.total)+" ":"")+s.unit,"sub"));
+    } else if (state==="waiting") row.append(el("span","等待前一阶段完成","sub"));
+    if (s.end && s.start && s.end-s.start>=1) row.append(el("span","用时 "+duration(s.end-s.start),"sub"));
+    if (!row.childNodes.length && s.start && !s.end) row.append(el("span",date(s.start)+" 开始","sub"));
+    const bar=el("div",null,"bar");
+    if (s.total && s.done!=null || state==="done") {
+      const percent = s.total && s.done!=null ? s.done/s.total*100 : 100;
+      const fill=el("div",null,"fill");
+      fill.style.width=percent+"%";
+      bar.append(fill);
+      if (s.total && s.done!=null) row.append(el("span",fmt(Math.floor(percent*10)/10,1)+"%","percent"));
+    }
+    b.replaceChildren(head,bar,row);
+  });
+}
+function events() {
+  const items = data.events.slice().reverse(), list = $("events");
+  $("count").textContent=items.length ? items.length+" 条" : "";
+  list.replaceChildren();
+  for (const [t,i,msg,status] of items.slice(0,expanded?items.length:4)) {
+    const li = el("li");
+    li.dataset.tone=status;
+    li.append(el("time",date(t)+"　"+data.stages[i].name),el("p",msg));
+    list.append(li);
+  }
+  if(!items.length) list.append(el("li","还没有阶段记录","sub"));
+  $("more").hidden=items.length<=4;
+  $("more").textContent=expanded?"收起记录":"查看全部 "+items.length+" 条记录";
+}
+$("more").onclick=()=>{expanded=!expanded;events()};
+function render(d) {
+  if(data && d.updated===data.updated && d.status===data.status) return;
+  const change = !data || selected===data.current && d.current!==data.current;
+  if(change) selected=d.current;
+  data=d;
+  $("grid").hidden=false;
+  $("title").textContent=data.title;
+  badge($("status"),data.status);
+  $("status").hidden=false;
+  document.title=data.title+" / "+states[data.status][0];
+  $("eta").textContent=data.eta?"预计 "+data.eta:"";
+  $("updated").textContent=date(data.updated)+" 更新";
+  $("sync").innerHTML=icon(archive||data.status==="done"?"archive":"live");
+  $("sync").append(archive?"历史快照":data.status==="done"?"更新结束":"自动更新");
+  $("origin").textContent=archive?"独立快照，回放按采样顺序进行":"本地只读面板，最近更新来自任务本身";
+  $("zone").textContent="时间按 "+Intl.DateTimeFormat().resolvedOptions().timeZone+" 显示";
+  stages();events();choose(change);
+}
+function choose(reset=false, keepMetric=!reset) {
+  const s = data.stages[selected], names=Object.keys(s.series);
+  const sel=$("metric"), previous=sel.value;
+  if(reset || !names.includes(previous) && previous!=="") reset=true;
+  const fresh=names.map(k=>new Option(k,k));
+  if(s.progress.length) fresh.push(new Option("累计完成",""));
+  if(fresh.length!==sel.length || fresh.some((o,j)=>sel.options[j].value!==o.value)) sel.replaceChildren(...fresh);
+  if (!keepMetric && fresh.length) sel.selectedIndex=0;
+  if(keepMetric && (previous || chartStage?.progress.length) && fresh.some(o=>o.value===previous) && sel.value!==previous) sel.value=previous;
+  metric=sel.value;
+  const all=metric ? s.series[metric] : s.progress;
+  $("empty").hidden=!!all.length;
+  $("empty").textContent=data.status==="done"?"本阶段没有数值记录。":"等待任务上报第一组数值，关键进展会单独记录。";
+  $("graph").hidden=!all.length;
+  sel.parentElement.hidden=!fresh.length;
+  $("zoom").hidden=all.length<=50;
+  $("csv").disabled=!all.length;
+  $("zoom").setAttribute("aria-pressed",zoom);
+  if(reset) {stop(); watching=true}
+  const old=points[index]?.[0];
+  points=zoom ? all.slice(-50) : all;
+  chartStage=s;
+  if(!points.length) return;
+  axis=!metric?"阶段用时（秒）":(s.by_sample||[]).includes(metric)?"采样序号":s.unit;
+  $("caption").textContent=(s.captions||{})[metric]||"";
+  $("caption").hidden=!$("caption").textContent;
+  $("scrub").max=points.length-1;
+  $("play").disabled=$("scrub").disabled=points.length<2;
+  if(watching) index=points.length-1;
+  else index=Math.max(0,points.findIndex(p=>p[0]>=old));
+  draw();
+}
+$("metric").onchange=()=>choose(true,true);
+$("zoom").onclick=()=>{zoom=!zoom;choose(true,true)};
+function stop() {
+  clearInterval(timer);timer=null;
+  $("play").innerHTML=icon("play")+"回放";
+}
+$("play").onclick=()=>{
+  if(timer) {stop();return}
+  watching=false;
+  if(index===points.length-1) index=0;
+  point(index);
+  $("play").innerHTML=icon("pause")+"暂停";
+  timer=setInterval(()=>{
+    if(index>=points.length-1) {stop();watching=true;return}
+    index++;
+    point(index);
+  }, Math.max(25, Math.min(500,10000/points.length)));
+};
+$("scrub").oninput=e=>{
+  stop();index=Number(e.target.value);watching=index===points.length-1;point(index);
+};
+$("csv").onclick=()=>{
+  const label=$("metric").selectedOptions[0].text;
+  const escape=x=>'"'+String(x).replace(/^[\s=+@-]/,"'$&").replaceAll('"','""')+'"';
+  const csv=[escape(axis)+","+escape(label),...points.map(p=>p.join(","))].join("\r\n");
+  const a=el("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff",csv],{type:"text/csv;charset=utf-8"}));
+  a.download="KindGPT-"+(selected+1)+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+function draw() {
+  const w=$("chart").clientWidth,h=$("chart").clientHeight;
+  if(!points.length || w<80) return;
+  let low=Infinity,high=-Infinity;
+  for(const [,v] of points){low=Math.min(low,v);high=Math.max(high,v)}
+  const raw=metric ? (high-low || Math.abs(high)*.08 || 1)/4 : Math.max(1,(high-low)/4);
+  const factor=10**Math.floor(Math.log10(raw));
+  const step=([1,1.5,2,2.5,3,4,5,6,8,10].find(x=>x*factor>=raw)||10)*factor;
+  let lower=Math.floor(low/step)*step;
+  if(low===high) lower-=step*2;
+  if(!metric) lower=Math.max(0,lower);
+  const ticks=Math.max(4,Math.ceil((high-lower)/step-1e-8)),upper=lower+ticks*step;
+  const formatY=n=>Math.abs(n)<step/1e5?"0":fmt(n,Math.min(9,Math.max(0,1-Math.floor(Math.log10(step)))));
+  const labels=Array.from({length:ticks+1},(_,i)=>formatY(lower+step*i));
+  const left=14+Math.max(...labels.map(t=>t.length))*7.3,right=w-21,top=15,bottom=h-30;
+  const first=points[0][0],last=points.at(-1)[0];
+  const x=n=>left+(right-left)*((n-first)/(last-first||1));
+  const y=n=>bottom-(bottom-top)*(n-lower)/(upper-lower);
+  axes={x,y,left,right,top,bottom};
+  let svg='<defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1">'+
+    '<stop offset="0%" stop-color="var(--line)" stop-opacity=".21"/><stop offset="100%" stop-color="var(--line)" stop-opacity=".018"/></linearGradient></defs>';
+  function label(xx,yy,v,anchor="end"){
+    return '<text text-anchor="'+anchor+'" x="'+xx+'" y="'+yy+'">'+v+'</text>';
+  }
+  labels.forEach((v,i)=>{
+    const yy=y(lower+i*step);
+    svg+='<path d="M'+left+" "+yy+"H"+right+'" stroke="var(--rule)" stroke-dasharray="3 4"/>'+label(left-11,yy+4,v);
+  });
+  const count=Math.min(points.length-1,Math.max(1,Math.floor((right-left)/84)));
+  for(let i=0;i<=count;i++) {
+    const val=first+(last-first)*(i/(count||1));
+    const n=Number.isInteger(first)&&Number.isInteger(last)&&last-first>=count ? Math.round(val) : val;
+    svg+=label(x(n),bottom+22,fmt(n,last-first<1?3:1),i===0?"start":i===count?"end":"middle");
+  }
+  if(points.length>1) {
+    const line="M"+points.map(([a,b])=>x(a).toFixed(2)+","+y(b).toFixed(2)).join("L");
+    svg+='<path d="'+line+'V'+bottom+'H'+left+'Z" fill="url(#area)"/>';
+    svg+='<path d="'+line+'" fill="none" stroke="var(--line)" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  svg+='<g id="guide"><path id="stem" stroke="var(--line)" stroke-dasharray="4 4" opacity=".7"/><circle r="9" fill="var(--line)" opacity=".16"/><circle r="4.6" stroke="var(--paper)" stroke-width="2" fill="var(--line)"/></g>';
+  $("plot").innerHTML=svg;
+  $("plot").setAttribute("aria-label", $("metric").selectedOptions[0].text+"，横轴为"+axis+"，共 "+points.length+" 个采样点");
+  point(index);
+}
+function point(i) {
+  const [a,b]=points[i];
+  const {x,y,top,bottom}=axes;
+  $("guide").setAttribute("transform","translate("+x(a)+","+y(b)+")");
+  $("stem").setAttribute("d","M0 "+(top-y(b))+" V"+(bottom-y(b)));
+  $("value").textContent=fmt(b)+(!metric?" "+chartStage.unit:"");
+  $("cursor").textContent=metric?(axis==="采样序号"?"第 "+fmt(a)+" 次采样":fmt(a)+" "+axis):"阶段用时 "+fmt(a,2)+" 秒";
+  $("position").textContent=fmt(i+1)+" / "+fmt(points.length);
+  $("scrub").value=i;
+  $("scrub").setAttribute("aria-valuetext",$("cursor").textContent+"，"+$("value").textContent);
+}
+function inspect(e) {
+  if(timer||!axes) return;
+  const xx=e.clientX-$("chart").getBoundingClientRect().left;
+  let best=0;
+  for(let i=1;i<points.length;i++)
+    if(Math.abs(axes.x(points[i][0])-xx)<Math.abs(axes.x(points[best][0])-xx)) best=i;
+  if(e.type==="pointerdown" || e.buttons===1) {index=best;watching=index===points.length-1}
+  point(best);
+}
+$("chart").onpointermove=inspect;
+$("chart").onpointerdown=inspect;
+$("chart").onpointerleave=()=>{if(!timer && points.length) point(index)};
+new ResizeObserver(draw).observe($("chart"));
+function warning(msg) {
+  $("connection").textContent=msg;
+  $("connection").hidden=!msg;
+}
+if (archive) render(archive);
+else {
+  let polling;
+  window.kindProgress = d=>{
+    render(d);
+    const quiet=Math.floor((Date.now()/1000-d.updated)/60);
+    warning(quiet>=5&&d.status==="running"?"已有 "+quiet+" 分钟没有新记录，以下为最近上报的进度。":"");
+    if(d.status==="done") clearTimeout(polling);
+  };
+  let loading=false;
+  function load() {
+    clearTimeout(polling);
+    if(loading||(data && document.hidden)||data?.status==="done")return;
+    loading=true;
+    const script=el("script");
+    script.src="./state.js?t="+Date.now();
+    function next(){
+      loading=false;script.remove();
+      if(data?.status!=="done")polling=setTimeout(load,3000);
+    }
+    script.onload=next;
+    script.onerror=()=>{
+      warning(data?"连接已中断，保留上次记录。恢复连接后会自动更新。":"暂时无法读取进度。请检查面板目录中的 state.js，或使用本机只读地址。");
+      next();
+    };
+    document.head.append(script);
+  }
+  document.addEventListener("visibilitychange",load);
+  load();
+}
+</script>
+</body>
+</html>
