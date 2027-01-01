@@ -6,7 +6,7 @@ When the user asks to install KindGPT, record **the root of the user’s project
 
 ## Install in the user’s project
 
-If you have the source, run these commands from the KindGPT checkout with Python 3.10 or later. Substitute the absolute path to the user’s project. For Chinese, use `--lang zh`.
+If you have the source, run these commands from the KindGPT checkout with Python 3.10 or later. Pass the absolute project path and any instruction file path as separate arguments in the process argument list. Run one installer at a time per project, then check the status after it succeeds. For Chinese, use `--lang zh`.
 
 ```sh
 python kindgpt.py install --lang en --repo "<project root>"
